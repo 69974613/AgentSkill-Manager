@@ -57,9 +57,6 @@
         <button class="foot-btn" id="btn-open-library" title="打开本地模组库文件夹">
           <span>📂</span> 模组库目录
         </button>
-        <button class="foot-btn" id="btn-translate-cfg" title="配置本地 Ollama 或在线 API 翻译">
-          <span>🌐</span> 翻译设置
-        </button>
         <button class="foot-btn" id="btn-export-md" title="导出当前所有 Skill 与模组清单">
           <span>📄</span> 导出清单
         </button>
@@ -362,7 +359,7 @@
     </div>
   </div>
 
-  <!-- 弹窗 5：Skill 详情与翻译 -->
+  <!-- 弹窗 5：Skill 详情 -->
   <div class="modal-backdrop hidden" id="modal-detail">
     <div class="modal modal-lg">
       <div class="modal-header">
@@ -373,12 +370,6 @@
         <button class="modal-close" data-close="modal-detail">×</button>
       </div>
       <div class="modal-body">
-        <div class="detail-actions">
-          <button class="btn btn-sm btn-outline" id="btn-trans-zh">🌐 翻译为中文</button>
-          <button class="btn btn-sm btn-outline" id="btn-trans-en">🌐 翻译为英文</button>
-          <button class="btn btn-sm btn-ghost hidden" id="btn-trans-orig">显示原文</button>
-          <span class="trans-status" id="trans-status"></span>
-        </div>
         <div class="detail-desc-box" id="detail-desc-box"></div>
         <pre class="detail-content" id="detail-content"></pre>
       </div>
@@ -430,51 +421,6 @@
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close="modal-copy">取消</button>
         <button class="btn btn-primary" id="btn-confirm-copy">开始复制</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8：翻译设置 -->
-  <div class="modal-backdrop hidden" id="modal-translate">
-    <div class="modal modal-md">
-      <div class="modal-header">
-        <div>
-          <h2 class="modal-title">翻译通道设置</h2>
-          <p class="modal-desc">用于一键翻译英文 SKILL.md 说明文档</p>
-        </div>
-        <button class="modal-close" data-close="modal-translate">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-stack">
-          <label>通道模式</label>
-          <select id="cfg-backend">
-            <option value="auto">自动（优先本地 Ollama，不可用时回退在线 API）</option>
-            <option value="ollama">仅本地 Ollama</option>
-            <option value="api">仅在线 OpenAI 兼容 API</option>
-          </select>
-
-          <label>Ollama 地址</label>
-          <input type="text" id="cfg-ollama-url" placeholder="http://127.0.0.1:11434" />
-
-          <label>Ollama 模型</label>
-          <input type="text" id="cfg-ollama-model" placeholder="qwen3.5:9b" />
-
-          <label>在线 API Base URL</label>
-          <input type="text" id="cfg-api-url" placeholder="https://api.example.com/v1" />
-
-          <label>在线 API 模型</label>
-          <input type="text" id="cfg-api-model" />
-
-          <label>API Key（留空将自动复用 FYUE 角色卡工作台密钥）</label>
-          <input type="password" id="cfg-api-key" placeholder="留空自动读取" />
-        </div>
-        <div class="test-result hidden" id="cfg-test-result"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-outline" id="btn-test-translate">测试连接</button>
-        <div style="flex:1"></div>
-        <button class="btn btn-ghost" data-close="modal-translate">取消</button>
-        <button class="btn btn-primary" id="btn-save-translate">保存设置</button>
       </div>
     </div>
   </div>

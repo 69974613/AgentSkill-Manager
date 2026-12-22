@@ -24,7 +24,6 @@ const state = {
 
   // 详情弹窗
   detailTarget: null,
-  detailOrigDesc: "",
   detailOrigBody: "",
 
   // 编辑态
@@ -430,7 +429,7 @@ function renderModCard(m) {
       </div>
       <div class="card-foot">
         <div class="card-foot-left">
-          <button class="btn btn-xs btn-outline" data-action="detail" data-md="${esc(m.md_path)}" data-dir="${esc(m.source)}" data-name="${esc(m.name)}" data-desc="${esc(m.description)}">详情 / 翻译</button>
+          <button class="btn btn-xs btn-outline" data-action="detail" data-md="${esc(m.md_path)}" data-dir="${esc(m.source)}" data-name="${esc(m.name)}" data-desc="${esc(m.description)}">详情</button>
           <button class="btn btn-xs btn-ghost" data-action="open-dir" data-dir="${esc(m.source)}">目录</button>
         </div>
         <div class="card-foot-right">
@@ -629,7 +628,7 @@ function renderSkillItems(rawList) {
           <div class="card-desc" title="${esc(s.description)}">${esc(s.description || "（无简介）")}</div>
           <div class="card-foot">
             <div class="card-foot-left">
-              <button class="btn btn-xs btn-outline" data-action="detail" data-md="${esc(s.md_path)}" data-dir="${esc(s.source)}" data-name="${esc(s.name)}" data-desc="${esc(s.description)}">详情 / 翻译</button>
+              <button class="btn btn-xs btn-outline" data-action="detail" data-md="${esc(s.md_path)}" data-dir="${esc(s.source)}" data-name="${esc(s.name)}" data-desc="${esc(s.description)}">详情</button>
               <button class="btn btn-xs btn-outline" data-action="collect-one" data-dir="${esc(s.source)}" data-name="${esc(s.name)}">收入模组库</button>
               <button class="btn btn-xs btn-ghost" data-action="copy-to" data-dir="${esc(s.source)}" data-name="${esc(s.name)}">复制</button>
               <button class="btn btn-xs btn-ghost" data-action="open-dir" data-dir="${esc(s.source)}">目录</button>
@@ -928,37 +927,21 @@ async function runDiscover(mode) {
   }
 }
 
-/* -------------------- 详情与翻译弹窗 -------------------- */
+/* -------------------- 详情弹窗 -------------------- */
 async function openDetailModal(mdPath, dirPath, name, desc) {
   state.detailTarget = { mdPath, dirPath, name, desc };
   $("#detail-title").textContent = name;
   $("#detail-meta").textContent = mdPath;
   $("#detail-desc-box").textContent = desc || "（无简介）";
   $("#detail-content").textContent = "正在读取 SKILL.md …";
-  $("#trans-status").textContent = "";
-  $("#btn-trans-orig").classList.add("hidden");
   openModal("modal-detail");
 
   try {
     const res = await api("/api/skills/detail", { md_path: mdPath });
-    state.detailOrigDesc = desc || "";
     state.detailOrigBody = res.body || "（正文为空）";
     $("#detail-content").textContent = state.detailOrigBody;
   } catch (err) {
     $("#detail-content").textContent = "读取失败：" + err.message;
-  }
-}
-
-async function runTranslate(target) {
-  $("#trans-status").textContent = target === "zh" ? "正在翻译为中文…" : "正在翻译为英文…";
-  try {
-    const full = (state.detailOrigDesc ? `【简介】\n${state.detailOrigDesc}\n\n【正文】\n` : "") + state.detailOrigBody;
-    const res = await api("/api/translate/run", { text: full, target });
-    $("#detail-content").textContent = res.translated;
-    $("#trans-status").textContent = res.backend === "skip" ? "原文已是目标语言" : `已完成（${res.backend_label}）`;
-    $("#btn-trans-orig").classList.remove("hidden");
-  } catch (err) {
-    $("#trans-status").textContent = "翻译失败：" + err.message;
   }
 }
 
@@ -1387,67 +1370,12 @@ function bindEvents() {
     }
   });
 
-  // 详情翻译按钮
-  $("#btn-trans-zh").addEventListener("click", () => runTranslate("zh"));
-  $("#btn-trans-en").addEventListener("click", () => runTranslate("en"));
-  $("#btn-trans-orig").addEventListener("click", () => {
-    $("#detail-content").textContent = state.detailOrigBody;
-    $("#trans-status").textContent = "已切回原文";
-    $("#btn-trans-orig").classList.add("hidden");
-  });
   $("#btn-detail-open-dir").addEventListener("click", () => {
     if (state.detailTarget?.dirPath) {
       api("/api/skills/open_folder", { path: state.detailTarget.dirPath }).catch(() => {});
     }
   });
 
-  // 翻译设置弹窗
-  $("#btn-translate-cfg").addEventListener("click", async () => {
-    try {
-      const cfg = await api("/api/translate/config");
-      $("#cfg-backend").value = cfg.backend || "auto";
-      $("#cfg-ollama-url").value = cfg.ollama_url || "";
-      $("#cfg-ollama-model").value = cfg.ollama_model || "";
-      $("#cfg-api-url").value = cfg.api_url || "";
-      $("#cfg-api-model").value = cfg.api_model || "";
-      $("#cfg-api-key").value = cfg.api_key || "";
-      $("#cfg-test-result").classList.add("hidden");
-      openModal("modal-translate");
-    } catch (err) {
-      toast("读取翻译配置失败：" + err.message, "error");
-    }
-  });
-
-  const collectTransCfg = () => ({
-    backend: $("#cfg-backend").value,
-    ollama_url: $("#cfg-ollama-url").value.trim(),
-    ollama_model: $("#cfg-ollama-model").value.trim(),
-    api_url: $("#cfg-api-url").value.trim(),
-    api_model: $("#cfg-api-model").value.trim(),
-    api_key: $("#cfg-api-key").value.trim(),
-  });
-
-  $("#btn-test-translate").addEventListener("click", async () => {
-    const box = $("#cfg-test-result");
-    box.classList.remove("hidden");
-    box.textContent = "正在测试翻译通道连接…";
-    try {
-      const res = await api("/api/translate/test", collectTransCfg());
-      box.textContent = res.message;
-    } catch (err) {
-      box.textContent = "测试失败：" + err.message;
-    }
-  });
-
-  $("#btn-save-translate").addEventListener("click", async () => {
-    try {
-      await api("/api/translate/config", collectTransCfg());
-      closeModal("modal-translate");
-      toast("翻译设置已保存", "success");
-    } catch (err) {
-      toast("保存失败：" + err.message, "error");
-    }
-  });
 }
 
 bindEvents();

@@ -1283,19 +1283,6 @@ input:focus, select:focus {
   margin-top: 12px;
 }
 
-.detail-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-
-.trans-status {
-  font-size: 12.5px;
-  color: var(--accent);
-}
-
 .detail-desc-box {
   padding: 11px 14px;
   border-radius: 9px;
@@ -1319,16 +1306,6 @@ input:focus, select:focus {
   word-break: break-word;
   max-height: 48vh;
   overflow-y: auto;
-}
-
-.test-result {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--text-primary);
 }
 
 .toast-container {

@@ -26,7 +26,6 @@ from PyQt5.QtWebEngineWidgets import QWebEngineView
 from PyQt5.QtWidgets import QApplication, QFileDialog, QMainWindow
 
 import core
-import translator
 
 # ---------------------------------------------------------------------------
 # 资源路径与临时目录管理
@@ -254,8 +253,6 @@ def make_handler(dialog_bridge: DialogBridge):
                     self._send_file(ICON_PATH)
                 elif p == "/api/state":
                     self._send_json(_serialize_state())
-                elif p == "/api/translate/config":
-                    self._send_json(translator.load_config())
                 else:
                     self.send_error(404, "Not Found")
             except Exception as ex:
@@ -481,26 +478,6 @@ def make_handler(dialog_bridge: DialogBridge):
                 elif p == "/api/workshop/cleanup":
                     _cleanup_clone(str(body.get("session_id") or ""))
                     self._send_json({"ok": True})
-
-                # --- 翻译 ---
-                elif p == "/api/translate/config":
-                    translator.save_config(body)
-                    self._send_json({"ok": True})
-
-                elif p == "/api/translate/test":
-                    msg = translator.test_backend(body)
-                    self._send_json({"ok": True, "message": msg})
-
-                elif p == "/api/translate/run":
-                    text = str(body.get("text") or "")
-                    target = str(body.get("target") or "zh")
-                    translated, backend = translator.translate(text, target)
-                    self._send_json({
-                        "ok": True,
-                        "translated": translated,
-                        "backend": backend,
-                        "backend_label": translator.backend_label(backend),
-                    })
 
                 # --- 原生对话框 ---
                 elif p == "/api/dialog/pick_dir":
