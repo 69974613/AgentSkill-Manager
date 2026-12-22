@@ -1,0 +1,26 @@
+# 运行时数据与构建产物
+library/
+library_meta.json
+custom_tools.json
+playsets.json
+ui_prefs.json
+skill_manager.ico
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.log
+
+# 密钥与本地配置（永远不要提交）
+.fyue_key.json
+*.pem
+.env
+.env.*
+skill_manager_translate.json
+skill_manager_translate_cache.json
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
